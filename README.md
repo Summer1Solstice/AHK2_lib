@@ -13,6 +13,11 @@ if A_LineFile = A_ScriptFullPath {
 ### [0rganize.ahk](./0rganize.ahk)
 脚本概述自动生成脚本
 
+### [Align.ahk](./Align.ahk)
+format使用半角空格，按字符个数对齐字符串，但是中文、全角字符占2个半角空格宽，导致对不齐。
+Align函数优先使用全角空格填充，再使用半角空格补齐。
+在视觉上大致左对齐，如果使用等宽字体，对齐效果会更好。
+
 ### [ArgsParse.ahk](./ArgsParse.ahk)
 `A_Args` 命令行参数解析，如何使用？请看文件末尾的示例。
 
