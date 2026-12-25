@@ -7,14 +7,14 @@
  ***********************************************************************/
 
 #Requires AutoHotkey v2.0
-
+;@region FmtTUT
 ; FmtTUT，全称FormatTimeUtils
 class FmtTUT {
     /**
      * 检查参数是否为有效的时间字符串
      */
     static CheckParams(arg) {
-        static NOT_TIME_STRING := "{1}`t不是有效的时间字符串"
+        static NOT_TIME_STRING := "{1}`t不是有效的YYYYMMDDHH24MISS格式数字字符串"
         static TYPE_ERR_MSG := "参数的期望类型为原始值(String|Number)，实际类型为 {1}"
         if ( not arg is Primitive) {
             throw Format(TYPE_ERR_MSG, Type(arg))
@@ -30,28 +30,28 @@ class FmtTUT {
      * @param Date 
      * @returns {String} 
      */
-    static LongDate(Date) => FormatTime(Date, "LongDate")
+    static LongDate(Date) => this.CheckParams(Date) ? FormatTime(Date, "LongDate") : ""
     /**
      * 转换为时间格式
      * 0:00:00
      * @param Time 
      * @returns {String} 
      */
-    static TimeT0(Time) => FormatTime(Time " T0", "Time")
+    static TimeT0(Time) => this.CheckParams(Time) ? FormatTime(Time " T0", "Time") : ""
     /**
      * 转换为日期时间格式
      * 1970年1月1日 0:00:00
      * @param DateTime 
      * @returns {String} 
      */
-    static DateTimeT0R(DateTime) => FormatTime(DateTime " T0 R")
+    static DateTimeT0R(DateTime) => this.CheckParams(DateTime) ? FormatTime(DateTime " T0 R") : ""
     /**
      * 转换为RFC1123格式
      * Thu, 1 Jan 1970 00:00:00 GMT
      * @param DateTime 
      * @returns {String} 
      */
-    static RFC1123(DateTime) => FormatTime(DateTime " L0x0409", "ddd, d MMM yyyy HH:mm:ss 'GMT'")
+    static RFC1123(DateTime) => this.CheckParams(DateTime) ? FormatTime(DateTime " L0x0409", "ddd, d MMM yyyy HH:mm:ss 'GMT'") : ""
     ; UTC历元
     static Epoch := "19700101000000"
     /**
@@ -59,7 +59,7 @@ class FmtTUT {
      * @param DateTime 
      * @returns {Integer} 
      */
-    static TimeStamp(DateTime) => DateDiff(DateTime, this.Epoch, "Seconds")
+    static TimeStamp(DateTime) => this.CheckParams(DateTime) ? DateDiff(DateTime, this.Epoch, "Seconds") : ""
     ; 时区偏移量(Seconds)
     static TimeZoneOffset := 28800
     ; 获取时区信息
@@ -69,14 +69,23 @@ class FmtTUT {
         return FmtTUT.TimeZoneOffset := Abs(NumGet(TZI, "Short") * 60)
     }
 }
+;@region Date
 ; 日期
 class Date {
     /**
-     * 分解日期，当参数为A_Now时，返回等同于内置变量。
-     * @param {String} Date 
-     * @returns {Object} Year: 年，Month: 月，Day: 日
+     * 分解日期，可选返回[年,月,日]的数组类型。
+     * @param {String} Date 日期字符串，格式为YYYYMMDDHH24MISS
+     * @param {Integer} List 是否返回数组类型，默认false
+     * @returns {Array | Object} Object: Year: 年，Month: 月，Day: 日；Array: 年、月、日，按顺序排列。
      */
-    static Split(Date := A_Now) {
+    static Split(Date := A_Now, List := false) {
+        if List {
+            return [
+                FormatTime(Date, "yyyy"),
+                FormatTime(Date, "MM"),
+                FormatTime(Date, "dd"),
+            ]
+        }
         return {
             Year: FormatTime(Date, "yyyy"),
             Month: FormatTime(Date, "MM"),
@@ -88,24 +97,29 @@ class Date {
     ; UTC日期
     static UTC => FmtTUT.LongDate(A_NowUTC)
     /**
-     * 格式化 1970年1月1日
+     * 日期格式化 1970年1月1日
      * @param Date 
      * @returns {String | void} 
      */
-    static Call(Date) {
-        if FmtTUT.CheckParams(Date) {
-            return FmtTUT.LongDate(Date)
-        }
-    }
+    static Call(Date) => FmtTUT.LongDate(Date)
 }
+;@region Time
 ; 时间
 class Time {
     /**
-     * 分解时间，当参数为A_Now时，返回等同于内置变量。
-     * @param {String} Date 
-     * @returns {Object} Hour: 小时，Min: 分钟，Sec: 秒
+     * 分解时间，可选返回[时,分,秒]的数组类型。
+     * @param {String} Date 时间字符串，格式为YYYYMMDDHH24MISS
+     * @param {Integer} List 是否返回数组类型，默认false
+     * @returns {Array | Object} Object: Hour: 小时，Min: 分钟，Sec: 秒；Array: 小时、分、秒，按顺序排列。
      */
-    static Split(Date := A_Now) {
+    static Split(Date := A_Now, List := false) {
+        if List {
+            return [
+                FormatTime(Date, "HH"),
+                FormatTime(Date, "mm"),
+                FormatTime(Date, "ss"),
+            ]
+        }
         return {
             Hour: FormatTime(Date, "HH"),
             Min: FormatTime(Date, "mm"),
@@ -121,14 +135,37 @@ class Time {
      * @param Time 
      * @returns {String | void} 
      */
-    static Call(Time) {
-        if FmtTUT.CheckParams(Time) {
-            return FmtTUT.TimeT0(Time)
-        }
-    }
+    static Call(Time) => FmtTUT.TimeT0(Time)
 }
+;@region DateTime
 ; 日期时间
 class DateTime {
+    /**
+     * 分解日期时间，可选返回[年,月,日,时,分,秒]的数组类型。
+     * @param {String} Date 日期时间字符串，格式为YYYYMMDDHH24MISS
+     * @param {Integer} List 是否返回数组类型，默认false
+     * @returns {Array | Object} Object: Year: 年，Month: 月，Day: 日，Hour: 小时，Min: 分钟，Sec: 秒；Array: 年、月、日、时、分、秒，按顺序排列。
+     */
+    static Split(Date := A_Now, List := false) {
+        if List {
+            return [
+                FormatTime(Date, "yyyy"),
+                FormatTime(Date, "MM"),
+                FormatTime(Date, "dd"),
+                FormatTime(Date, "HH"),
+                FormatTime(Date, "mm"),
+                FormatTime(Date, "ss"),
+            ]
+        }
+        return {
+            Year: FormatTime(Date, "yyyy"),
+            Month: FormatTime(Date, "MM"),
+            Day: FormatTime(Date, "dd"),
+            Hour: FormatTime(Date, "HH"),
+            Min: FormatTime(Date, "mm"),
+            Sec: FormatTime(Date, "ss"),
+        }
+    }
     ; 本地日期时间
     static Local => FmtTUT.DateTimeT0R(A_Now)
     ; UTC日期时间
@@ -140,12 +177,9 @@ class DateTime {
      * @param DateTime 
      * @returns {String | void} 
      */
-    static Call(DateTime) {
-        if FmtTUT.CheckParams(DateTime) {
-            return FmtTUT.DateTimeT0R(DateTime)
-        }
-    }
+    static Call(DateTime) => FmtTUT.DateTimeT0R(DateTime)
 }
+;@region TimeStamp
 ; 时间戳
 class TimeStamp {
     ; UTC时间戳(Seconds)
@@ -163,11 +197,7 @@ class TimeStamp {
      * @param DateTime 
      * @returns {Integer} 
      */
-    static Call(DateTime) {
-        if FmtTUT.CheckParams(DateTime) {
-            return FmtTUT.TimeStamp(DateTime)
-        }
-    }
+    static Call(DateTime) => FmtTUT.TimeStamp(DateTime)
 }
 
 ;@Ahk2Exe-IgnoreBegin
