@@ -159,6 +159,9 @@ fn1() => classobj.foo("arg")    ; 类实例方法
 ### [WiFiUtils.ahk](./WiFiUtils.ahk)
 Wi-Fi工具函数
 
+### [WM_ClickUtils.ahk](./WM_ClickUtils.ahk)
+WIP
+
 ### [数字转汉字.ahk](./数字转汉字.ahk)
 阿拉伯数字转中文大/小写汉字。
 

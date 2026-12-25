@@ -108,6 +108,7 @@ C_ExtReJoin(args*) {
 }
 ; 视频文件扩展名匹配
 C_VideoFileExt := "mp4|mkv"
+C_ImageFileExt := "jpe?g|webp"
 ; 源代码文件扩展名匹配
 C_SourceCodeFileExt := "ahk2|py|js"
 ; 文本文件扩展名匹配
